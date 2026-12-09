@@ -130,64 +130,128 @@ xtitle("Exercise 4.3(a): Phase Spectrum", ...
        "Frequency F (Hz)", "Phase (rad)");
 xs2png(44, "Exercise4_3_Spectra.png");
 
+
+
+
+
 // ============================================================================
-// Exercise 4.4(a): Periodic discrete-time signal and its Fourier-series spectra
-// One period, with n=0 at the sample 3: [3, 2, 1, 0, 1, 2]
-// c_k = [3/2, 2/3, 0, 1/6, 0, 2/3]
+// Exercise 4.4(a): Fourier-series magnitude and phase spectra
+// Display the principal interval [-pi, pi]
 // ============================================================================
 
 N44 = 6;
-x044 = [3, 2, 1, 0, 1, 2];
-n44 = -12:12;
-x44 = x044(pmodulo(n44, N44) + 1);
 
-scf(45); clf();
-plot2d3(n44, x44);
-xgrid();
-xtitle("Exercise 4.4(a): Periodic Signal x[n]", ...
-       "Discrete-time index n", "x[n]");
-xs2png(45, "Exercise4_4_TimeSignal.png");
+// Frequency locations in ascending order
+// k = 3, 4, 5, 0, 1, 2 respectively
+omega44 = [-%pi, -2*%pi/3, -%pi/3, ...
+             0, %pi/3, 2*%pi/3];
 
-k44 = 0:5;
-omega44 = 2 * %pi .* k44 ./ N44;
-c44 = [3/2, 2/3, 0, 1/6, 0, 2/3];
+// Correctly reordered Fourier coefficients
+c44 = [1/6, 0, 2/3, 3/2, 2/3, 0];
+
 Mag44 = abs(c44);
-Phase44 = atan(imag(c44), real(c44));
-zero44 = find(abs(c44) < 1d-12);
-if size(zero44, "*") > 0 then
-    Phase44(zero44) = %nan;
-end
 
-scf(46); clf();
+// Phase is undefined for zero coefficients
+Phase44 = [0, %nan, 0, 0, 0, %nan];
+
+valid44 = [1, 3, 4, 5];
+
+// Exact frequency-axis tick locations
+tickPos44 = [-%pi, -2*%pi/3, -%pi/3, ...
+              0, %pi/3, 2*%pi/3, %pi];
+
+tickLab44 = ["-pi", "-2pi/3", "-pi/3", ...
+             "0", "pi/3", "2pi/3", "pi"];
+
+// ============================================================================
+// Plot magnitude and phase spectra
+// ============================================================================
+
+scf(46);
+clf();
+
+// Magnitude spectrum
 subplot(2,1,1);
+
 plot2d3(omega44, Mag44);
+
+ax = gca();
+ax.data_bounds = [-%pi, 0; %pi, 1.7];
+
+ax.x_ticks = tlist(["ticks", "locations", "labels"], ...
+                   tickPos44', tickLab44');
+
 xgrid();
-xtitle("Exercise 4.4(a): Magnitude of Fourier-Series Coefficients", ...
+
+xtitle("Exercise 4.4(a): Magnitude Spectrum", ...
        "Frequency omega_k (rad/sample)", "|c_k|");
+
+// Phase spectrum
 subplot(2,1,2);
-plot2d3(omega44, Phase44);
+
+plot2d(omega44(valid44), Phase44(valid44), style=-9);
+
+ax = gca();
+ax.data_bounds = [-%pi, -0.5; %pi, 0.5];
+
+ax.x_ticks = tlist(["ticks", "locations", "labels"], ...
+                   tickPos44', tickLab44');
+
 xgrid();
-xtitle("Exercise 4.4(a): Phase of Fourier-Series Coefficients", ...
+
+xtitle("Exercise 4.4(a): Phase Spectrum", ...
        "Frequency omega_k (rad/sample)", "Phase (rad)");
+
 xs2png(46, "Exercise4_4_Spectra.png");
+
+
+
+
 
 // ============================================================================
 // Exercise 4.5(a): PSD of the periodic discrete-time signal
-// N=8; c=[2, 1, 1/2, 1/4, 0, 1/4, 1/2, 1]
-// PSD(omega)=2*pi*sum_k |c_k|^2 * periodic impulse train
-// Display one principal interval using impulse weights.
+// Fundamental frequency: omega0 = pi/4
+// Display the principal interval [-pi, pi]
 // ============================================================================
 
-omega45 = [-3*%pi/4, -%pi/2, -%pi/4, 0, ...
-            %pi/4, %pi/2, 3*%pi/4, %pi];
-PSDweights45 = 2 * %pi .* [1/16, 1/4, 1, 4, 1, 1/4, 1/16, 0];
+// Frequency locations
+omega45 = [-%pi, -3*%pi/4, -%pi/2, -%pi/4, ...
+             0, %pi/4, %pi/2, 3*%pi/4, %pi];
 
-scf(47); clf();
+// Corresponding PSD impulse weights: 2*pi*|c_k|^2
+PSDweights45 = 2*%pi .* ...
+    [0, 1/16, 1/4, 1, 4, 1, 1/4, 1/16, 0];
+
+// Exact frequency-axis ticks
+tickPos45 = [-%pi, -3*%pi/4, -%pi/2, -%pi/4, ...
+               0, %pi/4, %pi/2, 3*%pi/4, %pi];
+
+tickLab45 = ["-pi", "-3pi/4", "-pi/2", "-pi/4", ...
+             "0", "pi/4", "pi/2", "3pi/4", "pi"];
+
+// ============================================================================
+// Plot PSD
+// ============================================================================
+
+scf(47);
+clf();
+
 plot2d3(omega45, PSDweights45);
+
+ax = gca();
+ax.data_bounds = [-%pi, 0; %pi, 28];
+
+ax.x_ticks = tlist(["ticks", "locations", "labels"], ...
+                   tickPos45', tickLab45');
+
 xgrid();
+
 xtitle("Exercise 4.5(a): Power Spectral Density", ...
-       "Angular frequency omega (rad/sample)", "Impulse weight 2*pi*|c_k|^2");
+       "Angular frequency omega (rad/sample)", ...
+       "Impulse weight 2*pi*|c_k|^2");
+
 xs2png(47, "Exercise4_5_PSD.png");
+
 
 // ============================================================================
 // Exercise 4.9: DTFT magnitude and phase plots for parts (a), (f), and (g)
